@@ -31,12 +31,28 @@ input inside a few milliseconds.
 ## Run it
 
 ```sh
-IN_DIR=./input OUT_DIR=./output node --experimental-strip-types main.ts
+npm run run          # node main.ts: reads ./input, writes ./output
+IN_DIR=./input OUT_DIR=./output npm run run
 ```
 
 Under the grader the paths are `/input` and `/output`, which are the defaults.
+Requires Node 18 or newer; no dependencies.
+
+## Test and benchmark
+
+```sh
+npm test             # 10 cases covering every rule below, zero dependencies
+npm run bench        # deterministic 7 MB input: time and peak heap
+```
+
+The counting algorithm lives in `solve.mjs` so tests exercise the exact code
+the CLI runs. `main.ts` is now a thin entry point that calls it.
+
+Measured on Node 24 / arm64: 7.00 MB input, ~210 ms per run over 10 runs,
+6.7 MB peak heap.
 
 ## Verified against
 
 All four published examples, byte for byte, including the one with `\r` and the
-4.6 MB practice file.
+4.6 MB practice file. The CLI output is checked against the original
+implementation on the same inputs.

@@ -1,0 +1,15 @@
+{
+  "name": "fastest-top-10-lines",
+  "version": "1.0.0",
+  "description": "Find the ten most frequent lines in a large text, byte-exact, as fast as Node can do it",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "run": "node main.ts",
+    "test": "node --test test.mjs",
+    "bench": "node bench.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
