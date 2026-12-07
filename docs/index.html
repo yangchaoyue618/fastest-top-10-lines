@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yang Chaoyue — Go / 后端 / 底层调试</title>
+<style>
+  :root {
+    --bg: #0d1117; --fg: #c9d1d9; --muted: #8b949e;
+    --accent: #58a6ff; --border: #30363d; --card: #161b22; --good: #3fb950;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", sans-serif;
+  }
+  .wrap { max-width: 840px; margin: 0 auto; padding: 48px 24px 96px; }
+  h1 { font-size: 2rem; margin: 0 0 8px; letter-spacing: -0.02em; }
+  .tagline { color: var(--muted); font-size: 1.05rem; margin-bottom: 28px; }
+  .stats { display: flex; gap: 28px; margin-bottom: 44px; flex-wrap: wrap; }
+  .stat b { display: block; font-size: 1.9rem; color: var(--good); line-height: 1.2; }
+  .stat span { color: var(--muted); font-size: 0.85rem; }
+  h2 {
+    font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); margin: 44px 0 16px; font-weight: 600;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 20px; margin-bottom: 14px;
+  }
+  .card h3 { margin: 0 0 6px; font-size: 1rem; font-weight: 600; }
+  .card h3 a { color: var(--accent); text-decoration: none; }
+  .card h3 a:hover { text-decoration: underline; }
+  .meta { color: var(--muted); font-size: 0.85rem; margin-bottom: 10px; }
+  .card p { margin: 0 0 8px; font-size: 0.95rem; }
+  .card p:last-child { margin-bottom: 0; }
+  .why { color: var(--muted); font-size: 0.9rem; font-style: italic; }
+  .quote {
+    border-left: 3px solid var(--good); padding: 4px 0 4px 14px;
+    margin: 10px 0 0; color: var(--fg); font-size: 0.92rem;
+  }
+  .quote span { display: block; color: var(--muted); font-size: 0.8rem; margin-top: 4px; }
+  code {
+    background: rgba(110,118,129,0.2); padding: 2px 6px;
+    border-radius: 4px; font-size: 0.88em;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .skills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .skill {
+    background: rgba(88,166,255,0.12); border: 1px solid rgba(88,166,255,0.3);
+    color: var(--accent); padding: 4px 12px; border-radius: 20px; font-size: 0.85rem;
+  }
+  .contact a { color: var(--accent); text-decoration: none; }
+  .contact a:hover { text-decoration: underline; }
+  footer {
+    margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border);
+    color: var(--muted); font-size: 0.85rem;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Yang Chaoyue</h1>
+  <p class="tagline">
+    专做"代码与规范悄悄不一致"的 bug，以及能用测试证明的修复。
+    提交的每个 PR 都带一个在修复前会失败的检查。
+  </p>
+
+  <div class="stats">
+    <div class="stat"><b>9</b><span>已合并 PR</span></div>
+    <div class="stat"><b>6</b><span>corvus-gateway</span></div>
+    <div class="stat"><b>1</b><span>tinygo（Dave Cheney 合并）</span></div>
+    <div class="stat"><b>1</b><span>ClickHouse</span></div>
+  </div>
+
+  <h2>代表性工作</h2>
+
+  <div class="card">
+    <h3><a href="https://github.com/corvus-gateway/corvus/pull/757">corvus #757</a> — 把一次失误变成全员受益的检查</h3>
+    <div class="meta">Go / TypeScript · 自己发现问题 → 开 issue → 提方案 → 合并</div>
+    <p>
+      我在同一个项目的前一个 PR 里犯过错：新增了两个语言文件但忘了 import，18 条文案静默回退英文，
+      而 <code>tsc</code> 返回 0 根本查不出来。
+    </p>
+    <p>
+      于是我把这个失误做成了检查：新增测试验证"每个模块文件都必须被 import 且 spread 进主字典"，
+      并把当前真实存在的缺口编成显式清单，随着缺口填平自动收缩，新缺口立刻失败。
+      用负向验证确认它真的会报警（删掉 spread → 测试失败 → 恢复 → 通过）。
+    </p>
+    <blockquote class="quote">
+      "Turning your own slip in #745 into a check that catches it for everyone is exactly the kind
+      of contribution that makes the project better."
+      <span>— moonjikwang, corvus maintainer</span>
+    </blockquote>
+  </div>
+
+  <div class="card">
+    <h3><a href="https://github.com/tinygo-org/tinygo/pull/6833">tinygo #6833</a> — 一个尾斜杠让可复现构建失效</h3>
+    <div class="meta">Go 编译器 · 被核心维护者 Dave Cheney 批准合并</div>
+    <p>
+      同一份源码两次冷构建产物不同。根因：<code>FilePrefixMap</code> 给映射源加了尾分隔符，
+      而 clang 记录的 <code>DW_AT_comp_dir</code> 不带——差一个字节，映射静默失效，
+      随机临时目录被写进二进制。
+    </p>
+    <p>
+      用 clang 22 实测对比验证后，改用 <code>-fdebug-compilation-dir</code> 显式指定目标路径，
+      并按是否 <code>-trimpath</code> 分开处理映射目标。附带从空缓存构建两次逐字节比对的回归测试。
+    </p>
+    <p class="why">证明：能读底层工具链源码，能用实验定位字符串匹配级别的隐蔽 bug。</p>
+  </div>
+
+  <div class="card">
+    <h3><a href="https://github.com/ClickHouse/clickhouse-java/pull/3538">clickhouse-java #3538</a> — CSV 表头的三重 bug</h3>
+    <div class="meta">Java · 代码完成，CI 通过</div>
+    <p>
+      三个假设叠加让 <code>Decimal(18, 2)</code> 被逗号切断：格式没列进 CSV 分支导致分隔符是
+      <code>\0</code>；先切分后去引号；CSV 表头被当 TSV 做反斜杠反转义。
+      逐个复现、逐个修，每个都配"改回去就失败"的负向测试。
+    </p>
+    <p class="why">证明：能处理多因一果的问题，不满足于修表面症状。</p>
+  </div>
+
+  <div class="card">
+    <h3><a href="https://github.com/corvus-gateway/corvus/pull/686">corvus #686</a> — 数值边界测试</h3>
+    <div class="meta">Go · ipset 文件头解析</div>
+    <p>
+      覆盖 <code>ParseHeader</code> 的 2^40 计数上限。没有这个上限，
+      <code>Header.Size()</code> 会在 int64 里溢出回绕，让一个 64 字节的空文件通过大小检查。
+    </p>
+    <p class="why">证明：理解数值边界为什么重要，能写固定现状而非擅自改代码的测试。</p>
+  </div>
+
+  <h2>自己的项目</h2>
+
+  <div class="card">
+    <h3><a href="https://github.com/yangchaoyue618/fastest-top-10-lines">fastest-top-10-lines</a></h3>
+    <div class="meta">TypeScript · 零依赖 · CI 覆盖 Node 18–24</div>
+    <p>
+      找出大文本里出现最多的十行，按字节精确比较，单遍扫描。热循环零分配：行以缓冲区内的字节区间表示，
+      用开放寻址 FNV-1a 表计数，只有胜出的行才解码。7 MB 输入约 210 ms，峰值堆 6.7 MB。
+    </p>
+    <p class="why">证明：懂性能取舍——瓶颈是内存流量而非比较次数。</p>
+  </div>
+
+  <h2>技能</h2>
+  <div class="skills">
+    <span class="skill">Go</span>
+    <span class="skill">Java</span>
+    <span class="skill">TypeScript</span>
+    <span class="skill">单元测试 / 负向测试</span>
+    <span class="skill">i18n 工程</span>
+    <span class="skill">底层调试</span>
+    <span class="skill">DWARF / 编译工具链</span>
+    <span class="skill">代码 review</span>
+    <span class="skill">GitHub Actions</span>
+  </div>
+
+  <h2>联系</h2>
+  <p class="contact">
+    GitHub：<a href="https://github.com/yangchaoyue618">@yangchaoyue618</a><br>
+    邮箱：2496278943@qq.com
+  </p>
+
+  <footer>
+    由 GitHub Pages 托管 · 所有链接指向真实的公开 PR
+  </footer>
+
+</div>
+</body>
+</html>
