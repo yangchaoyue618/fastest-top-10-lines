@@ -1,4 +1,4 @@
-# GitHub counts index.html towards the language bar, and at 151 lines it
-# outweighs the TypeScript it documents, so the repository was showing as HTML.
-# Mark it as documentation so the bar reflects the code instead.
-index.html linguist-documentation
+# The Pages site is one 151-line HTML file; counted as source it outweighed
+# the TypeScript and the repository advertised itself as an HTML project.
+# linguist-documentation keeps it out of the language bar and the file counts.
+docs/index.html linguist-documentation
