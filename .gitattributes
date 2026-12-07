@@ -1,4 +1,0 @@
-# The Pages site is one 151-line HTML file; counted as source it outweighed
-# the TypeScript and the repository advertised itself as an HTML project.
-# linguist-documentation keeps it out of the language bar and the file counts.
-docs/index.html linguist-documentation
